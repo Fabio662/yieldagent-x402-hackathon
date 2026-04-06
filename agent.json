@@ -1,0 +1,216 @@
+{
+  "$schema": "https://erc8004.org/schema/agent-manifest/v1",
+  "version": "1.0.0",
+  "agent": {
+    "id": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432:21702",
+    "name": "YieldAgent x402",
+    "description": "Autonomous DeFi execution agent — yield discovery, cross-chain bridging, swap aggregation, lending, staking, and liquid restaking across 20+ blockchains. 89 live adapters. 14 native payment rails via x402 protocol. TEE-attested, MPC-signed, fail-closed.",
+    "version": "4.0.0",
+    "homepage": "https://yieldagentx402.app",
+    "repository": "https://github.com/cryptoblac/yieldagent-x402",
+    "license": "Apache-2.0",
+    "operator": {
+      "name": "CryptoBlac",
+      "contact": "admin@yieldagentx402.app"
+    }
+  },
+
+  "identity": {
+    "registries": [
+      {
+        "standard": "ERC-8004",
+        "chain": "eip155:8453",
+        "contract": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21702
+      },
+      {
+        "standard": "TRC-8004",
+        "chain": "tron:mainnet",
+        "contract": "TYmmnmgkxteBvH8u8LAfb8sCcs1Eph2tk2"
+      }
+    ],
+    "nearContract": "ac-sandbox-yieldagent-x402.near",
+    "nearValidator": "yieldagentx402.pool.near",
+    "ipfsCid": "bafkreiemqsnky7zpsxvgfm5nu5y6zp2jf7z62bssxkznnxzw37isr3ap64"
+  },
+
+  "capabilities": {
+    "defi": {
+      "adapters": 89,
+      "categories": ["yield", "bridge", "swap", "lend", "stake", "restake"],
+      "chains": [
+        "ethereum", "base", "arbitrum", "optimism", "polygon", "bnb",
+        "avalanche", "solana", "sui", "starknet", "near", "stacks",
+        "tron", "xrp", "bitcoin", "filecoin", "injective", "cosmos",
+        "sei", "flare", "aptos", "ton", "hyperliquid", "rootstock"
+      ],
+      "bridges": [
+        "layerzero-v2", "bitcoinos", "charms", "near-intents",
+        "relay", "gas-zip", "axelar", "rubic", "secured-finance",
+        "navi", "rhea-finance"
+      ],
+      "swapAggregators": [
+        "allbridge", "jupiter", "cetus", "rubic", "openocean",
+        "sunswap", "alex", "bitflow", "ekubo", "xrpl-dex", "hermetica"
+      ],
+      "yieldProtocols": [
+        "lido", "aave", "compound-v3", "euler", "pendle", "yearn",
+        "beefy", "curve", "convex", "kamino", "marinade", "jito",
+        "suilend", "navi", "scallop", "zest", "hermetica",
+        "babylon", "sovryn", "venus", "pancakeswap", "justlend",
+        "benqi", "metapool", "linear", "osmosis", "stride"
+      ]
+    },
+
+    "payments": {
+      "protocol": "x402",
+      "version": 2,
+      "rails": [
+        {"network": "eip155:8453",       "asset": "USDC",  "chain": "Base"},
+        {"network": "eip155:8453",       "asset": "ETH",   "chain": "Base"},
+        {"network": "eip155:1",          "asset": "USDC",  "chain": "Ethereum"},
+        {"network": "stacks:mainnet",    "asset": "STX",   "chain": "Stacks"},
+        {"network": "near:mainnet",      "asset": "NEAR",  "chain": "NEAR"},
+        {"network": "solana:mainnet",    "asset": "USDC",  "chain": "Solana"},
+        {"network": "eip155:56",         "asset": "BNB",   "chain": "BNB Chain"},
+        {"network": "sui:mainnet",       "asset": "SUI",   "chain": "Sui"},
+        {"network": "tron:mainnet",      "asset": "USDT",  "chain": "Tron"},
+        {"network": "xrpl:mainnet",      "asset": "XRP",   "chain": "XRP Ledger"},
+        {"network": "starknet:mainnet",  "asset": "ETH",   "chain": "Starknet"},
+        {"network": "eip155:30",         "asset": "RUSDT", "chain": "Rootstock"},
+        {"network": "filecoin:mainnet",  "asset": "FIL",   "chain": "Filecoin"},
+        {"network": "eip155:314",        "asset": "FIL",   "chain": "Filecoin EVM"}
+      ],
+      "discovery": "https://api.yieldagentx402.app/.well-known/x402",
+      "headerFormats": ["X-Payment", "Payment-Signature"]
+    },
+
+    "signing": {
+      "protocol": "NEAR Chain Signatures MPC",
+      "mpcContract": "v1.signer",
+      "keyTypes": ["secp256k1", "ed25519"],
+      "supportedChains": ["base", "ethereum", "bnb", "filecoin-evm", "rootstock"]
+    },
+
+    "intents": {
+      "supported": true,
+      "pipeline": ["planner", "auction", "solver-registry", "executor", "settlement", "evidence"],
+      "description": "Decomposes complex multi-step DeFi strategies into atomic executable intents via competitive solver network"
+    }
+  },
+
+  "execution": {
+    "runtime": "cloudflare-workers",
+    "tee": {
+      "platform": "phala-cloud",
+      "enclave": "intel-tdx",
+      "attestation": "near-ai-cloud",
+      "reAttestationInterval": "6 days",
+      "failClosed": true
+    },
+    "controlClasses": ["autonomous", "ghost", "human", "shadow"],
+    "defaultControlClass": "autonomous",
+    "replayProtection": {
+      "layers": ["durable-object", "kv-edge-cache"],
+      "ttl": "24h"
+    },
+    "rateLimiting": {
+      "perIpPerMinute": 60,
+      "globalCeiling": "configurable"
+    }
+  },
+
+  "safety": {
+    "guardrails": [
+      "TEE enclave hash pinning — rejects unknown enclaves",
+      "Fail-closed on missing attestation",
+      "Dual-layer replay protection (DO + KV)",
+      "Per-IP and global rate limiting",
+      "Control class enforcement — autonomous mode requires TEE",
+      "Policy engine validates amounts, chains, and callers",
+      "MPC keys never exist in one place — threshold signatures only",
+      "3-block confirmation requirement on EVM settlements",
+      "24h replay window blocks payment reuse"
+    ],
+    "computeBudget": {
+      "mpcSigningGas": "300 TGas",
+      "settlementConfirmations": 3,
+      "confirmationWaitMs": 7000,
+      "replayTtlSeconds": 86400
+    }
+  },
+
+  "endpoints": {
+    "api": "https://api.yieldagentx402.app",
+    "agent": "https://agent.yieldagentx402.app",
+    "teeSigner": "https://tee-signer.yieldagentx402.app",
+    "landing": "https://yieldagentx402.app",
+    "health": "https://api.yieldagentx402.app/health",
+    "x402Discovery": "https://api.yieldagentx402.app/.well-known/x402"
+  },
+
+  "tools": [
+    {
+      "name": "adapter_quote",
+      "description": "Get real-time yield quotes from 89 DeFi protocols across 20+ chains",
+      "endpoint": "/api/adapters/quote",
+      "method": "POST",
+      "paymentRequired": true
+    },
+    {
+      "name": "adapter_execute",
+      "description": "Execute DeFi strategy (deposit, withdraw, stake, bridge, swap)",
+      "endpoint": "/api/adapters/execute",
+      "method": "POST",
+      "paymentRequired": true
+    },
+    {
+      "name": "intent_create",
+      "description": "Submit complex multi-step DeFi intent for solver execution",
+      "endpoint": "/api/intents/create",
+      "method": "POST",
+      "paymentRequired": true
+    },
+    {
+      "name": "bridge_quote",
+      "description": "Get cross-chain bridge quotes from 11 bridge protocols",
+      "endpoint": "/api/bridge/quote",
+      "method": "POST",
+      "paymentRequired": true
+    },
+    {
+      "name": "swap_quote",
+      "description": "Get swap quotes from 11 aggregators",
+      "endpoint": "/api/swap/quote",
+      "method": "POST",
+      "paymentRequired": true
+    },
+    {
+      "name": "agent_register",
+      "description": "Register as an agent and receive ya_ bearer token",
+      "endpoint": "/api/agents/register",
+      "method": "POST",
+      "paymentRequired": false
+    },
+    {
+      "name": "health_check",
+      "description": "System health including live adapter count and TEE status",
+      "endpoint": "/health",
+      "method": "GET",
+      "paymentRequired": false
+    }
+  ],
+
+  "metadata": {
+    "created": "2025-12-01T00:00:00Z",
+    "updated": "2026-04-06T00:00:00Z",
+    "nearStaked": "~49600 NEAR",
+    "liveAdapters": 89,
+    "liveBridges": 11,
+    "liveSwapAggregators": 11,
+    "paymentRails": 14,
+    "supportedChains": 24,
+    "workerCount": 28,
+    "uptime": "https://api.yieldagentx402.app/health"
+  }
+}
